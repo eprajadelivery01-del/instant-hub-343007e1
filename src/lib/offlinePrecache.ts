@@ -82,7 +82,7 @@ export async function startBackgroundPrecacheSync(): Promise<void> {
         .order('name', { ascending: true })
         .limit(50);
 
-      if (!compErr && companies && companies.length > 0) {
+      if (!compErr && companies) {
         memoryCompanies = companies as Company[];
         try {
           localStorage.setItem(STORAGE_KEY_COMPANIES, JSON.stringify(companies));

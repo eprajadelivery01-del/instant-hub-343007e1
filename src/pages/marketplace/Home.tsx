@@ -178,7 +178,9 @@ export default function Home() {
           })
       ).map((company, index) => ({ ...company, isPremium: index < 5 }));
 
-      if (processed.length > 0) {
+      // Sempre substitui a lista quando a consulta funciona, mesmo vazia:
+      // evita exibir lojas antigas como abertas depois que o admin as fecha.
+      if (!error) {
         memoryMarketplaceCompanies = processed;
         lastMarketplaceFetchTimestamp = Date.now();
         setCompanies(processed);
@@ -197,6 +199,9 @@ export default function Home() {
   useEffect(() => {
     // Se ainda não carregou ou se o cache tem mais de 90 segundos, busca dados atualizados
     if (!memoryMarketplaceCompanies || memoryMarketplaceCompanies.length === 0 || Date.now() - lastMarketplaceFetchTimestamp > 90_000) {
+      fetchCompanies();
+    } else {
+      // Revalida em segundo plano para refletir aberturas/fechamentos recentes
       fetchCompanies();
     }
 
@@ -217,7 +222,7 @@ export default function Home() {
 
     const handleVisibilityChange = () => {
       // Evita travar o app recarregando tudo ao alternar de tela: só busca se tiver passado pelo menos 3 minutos
-      if (document.visibilityState === 'visible' && Date.now() - lastMarketplaceFetchTimestamp > 180_000) {
+      if (document.visibilityState === 'visible' && Date.now() - lastMarketplaceFetchTimestamp > 30_000) {
         fetchCompanies();
       }
     };

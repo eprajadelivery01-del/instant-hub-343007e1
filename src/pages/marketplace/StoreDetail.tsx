@@ -133,6 +133,8 @@ export default function StoreDetail() {
       }
       return undefined;
     },
+    // Cópia local é só para exibir rápido: força buscar o status real na hora
+    initialDataUpdatedAt: 0,
     queryFn: async () => {
       let companyData: any = null;
       let productsData: any[] = [];
